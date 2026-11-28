@@ -102,6 +102,11 @@
   .bar i { display: block; height: 100%; border-radius: 99px; background: var(--accent); min-width: 14px; }
   .bar-cap { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 15px; color: var(--muted); font-variant-numeric: tabular-nums; }
 
+  .track { position: relative; padding-top: 30px; }
+  .mark { position: absolute; top: 24px; bottom: -5px; width: 0; border-left: 2px dashed var(--ink); z-index: 1; }
+  .mark span { position: absolute; bottom: 100%; left: 0; transform: translateX(-50%); margin-bottom: 3px; white-space: nowrap; font-size: 13px; font-weight: 700; color: var(--ink); letter-spacing: .02em; font-variant-numeric: tabular-nums; }
+  .prev { margin-top: 18px; font-family: var(--display); font-weight: 700; font-size: clamp(20px, 3.2vw, 28px); line-height: 1.2; color: var(--accent); text-wrap: balance; font-variant-numeric: tabular-nums; }
+
   /* Příběh */
   .why { padding-block: 56px 8px; display: grid; grid-template-columns: 1fr; gap: 14px; max-width: 40em; }
   .why h2 { font-size: clamp(26px, 4vw, 36px); line-height: 1.1; }
@@ -178,12 +183,13 @@
       </div>
       <div class="facts">
         <div><span class="label">Příspěvků</span><b id="count">0</b></div>
-        <div><span class="label">Loni, v roce 2025</span><b id="all">13&nbsp;800&nbsp;Kč</b></div>
+        <div><span class="label" id="leftlabel">Do cíle chybí</span><b id="left"></b></div>
       </div>
     </div>
     <div>
-      <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="25000" aria-valuenow="0" id="bar"><i id="fill"></i></div>
+      <div class="track"><div class="mark" id="mark"><span id="marktxt"></span></div><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="25000" aria-valuenow="0" id="bar"><i id="fill"></i></div></div>
       <div class="bar-cap" style="margin-top:10px"><span id="pct"></span><span id="goal"></span></div>
+      <p class="prev" id="prev"></p>
     </div>
   </section>
 
@@ -226,6 +232,7 @@
   /* ===== DATA: sem se doplňují příspěvky (nejnovější první) ===== */
   var YEAR = 2026;
   var GOAL = 25000;
+  var LAST_YEAR = 13800;       // vybráno loni, v roce 2025
   var DONATION_OPEN = true;    // po skončení Movemberu přepnout na false
   var UPDATED = "22. 11. 2026";
   var DONATIONS = [
@@ -258,6 +265,15 @@
   $("bar").setAttribute("aria-valuenow", total);
   $("pct").textContent = (pct < 10 ? pct.toFixed(1).replace(".", ",") : Math.round(pct)) + " % cíle";
   $("goal").textContent = "cíl " + kc(GOAL);
+  var left = GOAL - total;
+  $("leftlabel").textContent = left > 0 ? "Do cíle chybí" : "Cíl překonán o";
+  $("left").textContent = kc(Math.abs(left));
+  $("mark").style.left = Math.min(100, LAST_YEAR / GOAL * 100) + "%";
+  $("marktxt").textContent = "Loni " + kc(LAST_YEAR);
+  var toPrev = LAST_YEAR - total;
+  $("prev").textContent = toPrev > 0
+    ? "Překonáme loňsko? Do loňských " + kc(LAST_YEAR) + " chybí ještě " + kc(toPrev) + "."
+    : "Loňský výsledek je překonán o " + kc(-toPrev) + ". Díky vám!";
   $("updated").textContent = "Aktualizováno " + UPDATED;
   $("donate").hidden = !DONATION_OPEN;
   $("join").hidden = !DONATION_OPEN;

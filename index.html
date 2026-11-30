@@ -141,8 +141,14 @@
   /* Videa na YouTube */
   .videos { margin-top: 72px; }
   .vid-card { display: flex; flex-wrap: wrap; align-items: center; gap: 24px 36px; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: clamp(20px, 4vw, 32px); }
-  .vid-art { flex: 1 1 260px; max-width: 340px; min-width: 0; aspect-ratio: 16 / 9; border-radius: 12px; background: var(--ink); display: grid; place-items: center; }
-  .play { width: 0; height: 0; border-style: solid; border-width: 18px 0 18px 30px; border-color: transparent transparent transparent var(--bg); margin-left: 6px; }
+  .vid-art { position: relative; display: block; overflow: hidden; flex: 1 1 260px; max-width: 340px; min-width: 0; aspect-ratio: 16 / 9; border-radius: 12px; background: var(--n1); border: 1px solid var(--line); }
+  .vid-logo { position: absolute; left: 50%; top: 46%; width: 58%; height: auto; transform: translate(-50%, -50%); }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .vid-logo { filter: invert(1); } }
+  :root[data-theme="dark"] .vid-logo { filter: invert(1); }
+  .play { position: absolute; right: 14px; bottom: 14px; width: 54px; height: 54px; border-radius: 50%; background: var(--accent); box-shadow: 0 6px 14px -6px rgba(0,0,0,.5); transition: transform .2s ease; }
+  .play::after { content: ""; position: absolute; left: 21px; top: 16px; border-style: solid; border-width: 11px 0 11px 18px; border-color: transparent transparent transparent var(--accent-ink); }
+  .vid-art:hover .play { transform: scale(1.08); }
+  @media (prefers-reduced-motion: reduce) { .play { transition: none; } .vid-art:hover .play { transform: none; } }
   .vid-txt { flex: 1 1 280px; min-width: 0; }
   .vid-txt h2 { font-size: clamp(28px, 4.4vw, 40px); line-height: 1.05; margin-top: 6px; letter-spacing: -.01em; }
   .vid-txt p { margin-top: 12px; color: var(--muted); max-width: 30em; }
@@ -220,7 +226,7 @@
 
   <section class="videos" aria-labelledby="videah">
     <div class="vid-card">
-      <div class="vid-art" aria-hidden="true"><span class="play"></span></div>
+      <a class="vid-art" id="videoart" href="#" target="_blank" rel="noopener" aria-label="Otevřít playlist My Movember na YouTube"><img class="vid-logo" id="vidlogo" alt=""><span class="play"></span></a>
       <div class="vid-txt">
         <div class="label">Ve videu</div>
         <h2 id="videah">Movember ve videu</h2>
@@ -306,6 +312,9 @@
   var vlink = $("videolink");
   if (VIDEOS_URL) { vlink.href = VIDEOS_URL; }
   else { vlink.removeAttribute("href"); vlink.setAttribute("aria-disabled", "true"); vlink.className += " off"; vlink.textContent = "Odkaz brzy doplním"; }
+
+  $("vidlogo").src = document.querySelector(".logo").src;
+  if (VIDEOS_URL) { $("videoart").href = VIDEOS_URL; } else { $("videoart").removeAttribute("href"); }
 
   var board = $("board");
   if (!DONATIONS.length) {

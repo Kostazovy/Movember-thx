@@ -138,6 +138,17 @@
   @media (max-width: 560px) { .note.featured { grid-column: auto; } }
   .empty { grid-column: 1 / -1; padding: 40px 20px; text-align: center; color: var(--muted); border: 2px dashed var(--line); border-radius: 12px; }
 
+  /* Videa na YouTube */
+  .videos { margin-top: 72px; }
+  .vid-card { display: flex; flex-wrap: wrap; align-items: center; gap: 24px 36px; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: clamp(20px, 4vw, 32px); }
+  .vid-art { flex: 1 1 260px; max-width: 340px; min-width: 0; aspect-ratio: 16 / 9; border-radius: 12px; background: var(--ink); display: grid; place-items: center; }
+  .play { width: 0; height: 0; border-style: solid; border-width: 18px 0 18px 30px; border-color: transparent transparent transparent var(--bg); margin-left: 6px; }
+  .vid-txt { flex: 1 1 280px; min-width: 0; }
+  .vid-txt h2 { font-size: clamp(28px, 4.4vw, 40px); line-height: 1.05; margin-top: 6px; letter-spacing: -.01em; }
+  .vid-txt p { margin-top: 12px; color: var(--muted); max-width: 30em; }
+  .vid-txt .cta { margin-top: 20px; }
+  .cta.off { background: var(--track); color: var(--muted); pointer-events: none; }
+
   /* Jmenovitá děkovačka */
   .roll { margin-top: 72px; padding: clamp(28px, 6vw, 64px) clamp(20px, 5vw, 56px); background: var(--ink); color: var(--bg); border-radius: 22px; }
   .roll .label { color: inherit; opacity: .7; }
@@ -207,6 +218,18 @@
     <ul class="board" id="board"></ul>
   </section>
 
+  <section class="videos" aria-labelledby="videah">
+    <div class="vid-card">
+      <div class="vid-art" aria-hidden="true"><span class="play"></span></div>
+      <div class="vid-txt">
+        <div class="label">Ve videu</div>
+        <h2 id="videah">Movember ve videu</h2>
+        <p>Videa, která jsem v listopadu nahrál na sociální sítě, jsou teď všechna pohromadě na YouTube.</p>
+        <a class="cta" id="videolink" href="#" target="_blank" rel="noopener">Pustit videa na YouTube</a>
+      </div>
+    </div>
+  </section>
+
   <section class="roll" aria-labelledby="rollh">
     <div class="label">Jmenovitě</div>
     <h2 id="rollh">Díky vám všem.</h2>
@@ -231,6 +254,7 @@
 <script>
   /* ===== DATA: sem se doplňují příspěvky (nejnovější první) ===== */
   var YEAR = 2026;
+  var VIDEOS_URL = "https://youtube.com/playlist?list=PLCQYPGT_7dyU&si=f5chqdI961ACZjT2";   // odkaz na YouTube playlist; prázdné = tlačítko je neaktivní
   var GOAL = 25000;
   var LAST_YEAR = 13800;       // vybráno loni, v roce 2025
   var DONATION_OPEN = true;    // po skončení Movemberu přepnout na false
@@ -278,6 +302,10 @@
   $("donate").hidden = !DONATION_OPEN;
   $("join").hidden = !DONATION_OPEN;
   $("boardnote").textContent = DONATIONS.length + " " + plural(DONATIONS.length, "příspěvek", "příspěvky", "příspěvků") + ", největší nahoře, pak od nejnovějších";
+
+  var vlink = $("videolink");
+  if (VIDEOS_URL) { vlink.href = VIDEOS_URL; }
+  else { vlink.removeAttribute("href"); vlink.setAttribute("aria-disabled", "true"); vlink.className += " off"; vlink.textContent = "Odkaz brzy doplním"; }
 
   var board = $("board");
   if (!DONATIONS.length) {
